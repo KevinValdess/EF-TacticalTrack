@@ -18,6 +18,11 @@ jobs:
           cache-dependency-path: API/pom.xml
       - run: mvn -B -f API/pom.xml verify
       - uses: actions/upload-artifact@v4
+        with:
+          name: TacticalTrack-API-Debian
+          path: API/target/tacticaltrack-visits-*.jar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: pruebas-api
@@ -36,6 +41,13 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - run: chmod +x APP/gradlew
       - run: ./APP/gradlew -p APP testDebugUnitTest logicCoverageReport verifyLogicCoverage assembleDebug lintVitalRelease --no-daemon
+      - name: Preparar APK release para la firma local del equipo
+        run: ./APP/gradlew -p APP assembleRelease -PbackendUrl=https://server.tailc8b8f3.ts.net:8443/ --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TacticalTrack-Android-release-para-firmar
+          path: APP/app/build/outputs/apk/release/*unsigned.apk
+          if-no-files-found: error
       - name: Resumen de cobertura y pruebas
         run: |
           python3 scripts/resumen_cobertura.py --commit "${{ github.sha }}"

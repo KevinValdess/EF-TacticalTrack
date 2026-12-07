@@ -18,15 +18,18 @@ public class UserBootstrap implements ApplicationRunner {
     private final AppUserRepository repository;
     private final UserService service;
     private final String password;
+    private final String adminPassword;
 
     public UserBootstrap(
             AppUserRepository repository,
             UserService service,
-            @Value("${users.bootstrap.password:}") String password
+            @Value("${users.bootstrap.password:}") String password,
+            @Value("${USERS_BOOTSTRAP_ADMIN_PASSWORD:}") String adminPassword
     ) {
         this.repository = repository;
         this.service = service;
         this.password = password;
+        this.adminPassword = adminPassword;
     }
 
     @Override
@@ -47,7 +50,13 @@ public class UserBootstrap implements ApplicationRunner {
                 "SUP-001"
         );
 
-        createIfMissing("admin@duoc.cl", "Administración", UserRole.ADMINISTRADOR, null);
+        if (!adminPassword.isBlank() && !repository.existsByEmailIgnoreCase("admin@duoc.cl")) {
+            if (adminPassword.equals(password) || adminPassword.length() < 12 ||
+                    adminPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
+                throw new IllegalStateException("Define una clave administrativa distinta, de al menos 12 caracteres y hasta 72 bytes.");
+            }
+            service.create(new CreateUserRequest("admin@duoc.cl", "Administración", adminPassword, UserRole.ADMINISTRADOR, null));
+        }
         createIfMissing("auditor@duoc.cl", "Auditoría", UserRole.AUDITOR, null);
 
         createIfMissing(

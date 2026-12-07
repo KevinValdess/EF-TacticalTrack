@@ -48,6 +48,10 @@ public class AccountController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public RecoveryCode register(@Valid @RequestBody Registration request) {
+        if (java.util.Set.of("op@duoc.cl", "ad@duoc.cl", "admin@duoc.cl", "auditor@duoc.cl")
+                .contains(request.email().trim().toLowerCase(java.util.Locale.ROOT))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Correo reservado para una cuenta del equipo.");
+        }
         UserResponse user = users.create(new CreateUserRequest(request.email(), request.name(),
             request.password(), UserRole.OPERARIO, null));
         return issue(entities.find(AppUser.class, user.id()));

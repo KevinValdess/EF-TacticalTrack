@@ -129,6 +129,29 @@ class AuthSecurityTest {
         mvc.perform(get("/api/visits")).andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void registrationProfileAndOneTimeRecoveryWorkTogether() throws Exception {
+        var response = mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"nuevo@example.com\",\"name\":\"Nuevo\",\"password\":\"Prueba\"}"))
+                .andExpect(status().isCreated()).andReturn().getResponse();
+        String code = JsonPath.read(response.getContentAsString(), "$.code");
+        String authorization = "Bearer " + login("nuevo@example.com");
+        mvc.perform(put("/api/auth/me").header("Authorization", authorization)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Nombre actualizado\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Nombre actualizado"))
+                .andExpect(jsonPath("$.role").value("OPERARIO"));
+        String recovery = """
+                {"email":"nuevo@example.com","password":"Nueva123","code":"%s"}
+                """.formatted(code);
+        mvc.perform(post("/api/auth/recover").contentType(MediaType.APPLICATION_JSON).content(recovery))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("/api/auth/me").header("Authorization", authorization)).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/auth/recover").contentType(MediaType.APPLICATION_JSON).content(recovery))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"nuevo@example.com\",\"password\":\"Nueva123\"}")).andExpect(status().isOk());
+    }
+
     private String login(String email) throws Exception {
         String body = """
                 {

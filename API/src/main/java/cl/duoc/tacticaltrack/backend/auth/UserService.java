@@ -16,12 +16,14 @@ public class UserService {
 
     private final AppUserRepository repository;
     private final PasswordEncoder passwordEncoder;
+    private final UserSessionRepository sessions;
 
     public UserService(
             AppUserRepository repository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder, UserSessionRepository sessions
     ) {
         this.repository = repository;
+        this.sessions = sessions;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -102,6 +104,7 @@ public class UserService {
         AppUser user = findUser(id);
         user.changeName(request.name());
         user.setEnabled(request.enabled());
+        if (!request.enabled()) sessions.deleteByUserId(id);
 
         return UserResponse.from(repository.save(user));
     }
@@ -114,6 +117,7 @@ public class UserService {
         }
         AppUser user = findUser(id);
         user.assignRole(role, code.isEmpty() ? null : code);
+        sessions.deleteByUserId(id);
         return UserResponse.from(user);
     }
 
