@@ -1,0 +1,37 @@
+API/target/
+API/data/
+APP/.gradle/
+APP/.idea/
+APP/.kotlin/
+APP/**/build/
+APP/local.properties
+APP/keystore.properties
+APP/signing/*.jks
+APP/app/google-services.json
+**/*service-account*.json
+**/*firebase-adminsdk*.json
+secrets/
+*.log
+
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+**/*firebase-admin*.json
+**/auth_session*
+
+# Evidencias y entregas locales con firma original
+entrega-local/
+evidencias-generadas/
+**/__pycache__/
+*.pyc
+
+# Archivo reconstruido e informes del APK
+ENTREGA/app-release.apk
+ENTREGA/firma-apk.txt
+ENTREGA/datos-apk.txt
+ENTREGA/SHA256SUMS.txt

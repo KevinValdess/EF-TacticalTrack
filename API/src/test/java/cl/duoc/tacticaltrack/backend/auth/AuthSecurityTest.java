@@ -1,0 +1,140 @@
+package cl.duoc.tacticaltrack.backend.auth;
+
+import com.jayway.jsonpath.JsonPath;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.security.web.FilterChainProxy;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:authsecurity;DB_CLOSE_DELAY=-1",
+        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "users.bootstrap.enabled=false",
+        "push.enabled=false"
+})
+class AuthSecurityTest {
+
+    @Autowired
+    private WebApplicationContext context;
+
+    @Autowired
+    private FilterChainProxy springSecurityFilterChain;
+
+    @Autowired
+    private UserService users;
+
+    @Autowired
+    private AppUserRepository userRepository;
+
+    @Autowired
+    private UserSessionRepository sessionRepository;
+
+    private MockMvc mvc;
+
+    @BeforeEach
+    void setup() {
+        sessionRepository.deleteAll();
+        userRepository.deleteAll();
+
+        users.create(new CreateUserRequest(
+                "ad@duoc.cl",
+                "Kevin",
+                "Prueba",
+                UserRole.SUPERVISOR,
+                "SUP-001"
+        ));
+
+        users.create(new CreateUserRequest(
+                "op@duoc.cl",
+                "Victor",
+                "Prueba",
+                UserRole.OPERARIO,
+                null
+        ));
+
+        mvc = MockMvcBuilders.webAppContextSetup(context)
+                .addFilters(springSecurityFilterChain)
+                .build();
+    }
+
+    @Test
+    void supervisorCanListUsers() throws Exception {
+        mvc.perform(get("/api/users"))
+                .andExpect(status().isUnauthorized());
+
+        String token = login("ad@duoc.cl");
+
+        mvc.perform(get("/api/users")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].passwordHash").doesNotExist());
+    }
+
+    @Test
+    void operatorCannotManageUsersAndLogoutInvalidatesSession()
+            throws Exception {
+
+        String token = login("op@duoc.cl");
+
+        mvc.perform(get("/api/users")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(get("/api/auth/me")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Victor"));
+
+        mvc.perform(post("/api/auth/logout")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/auth/me")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void wrongPasswordIsRejected() throws Exception {
+        mvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "ad@duoc.cl",
+                                  "password": "incorrecta"
+                                }
+                                """))
+                .andExpect(status().isUnauthorized());
+    }
+
+    private String login(String email) throws Exception {
+        String body = """
+                {
+                  "email": "%s",
+                  "password": "Prueba"
+                }
+                """.formatted(email);
+
+        String response = mvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tokenType").value("Bearer"))
+                .andExpect(jsonPath("$.user.passwordHash").doesNotExist())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        return JsonPath.read(response, "$.accessToken");
+    }
+}
