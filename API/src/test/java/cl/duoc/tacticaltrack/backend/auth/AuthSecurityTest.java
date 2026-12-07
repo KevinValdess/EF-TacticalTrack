@@ -62,17 +62,19 @@ class AuthSecurityTest {
                 null
         ));
 
+        users.create(new CreateUserRequest("admin@duoc.cl", "Admin", "Prueba", UserRole.ADMINISTRADOR, null));
+        users.create(new CreateUserRequest("auditor@duoc.cl", "Auditor", "Prueba", UserRole.AUDITOR, null));
         mvc = MockMvcBuilders.webAppContextSetup(context)
                 .addFilters(springSecurityFilterChain)
                 .build();
     }
 
     @Test
-    void supervisorCanListUsers() throws Exception {
+    void administratorCanListUsers() throws Exception {
         mvc.perform(get("/api/users"))
                 .andExpect(status().isUnauthorized());
 
-        String token = login("ad@duoc.cl");
+        String token = login("admin@duoc.cl");
 
         mvc.perform(get("/api/users")
                         .header("Authorization", "Bearer " + token))
@@ -115,6 +117,16 @@ class AuthSecurityTest {
                                 }
                                 """))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void auditorCanReadVisitsButCannotModifyThemOrManageUsers() throws Exception {
+        String auth = "Bearer " + login("auditor@duoc.cl");
+        mvc.perform(get("/api/visits").header("Authorization", auth)).andExpect(status().isOk());
+        mvc.perform(delete("/api/visits/1").header("Authorization", auth)).andExpect(status().isForbidden());
+        mvc.perform(patch("/api/visits/1/status").header("Authorization", auth)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/users").header("Authorization", auth)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/visits")).andExpect(status().isUnauthorized());
     }
 
     private String login(String email) throws Exception {

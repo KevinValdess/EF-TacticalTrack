@@ -47,6 +47,9 @@ public class UserBootstrap implements ApplicationRunner {
                 "SUP-001"
         );
 
+        createIfMissing("admin@duoc.cl", "Administración", UserRole.ADMINISTRADOR, null);
+        createIfMissing("auditor@duoc.cl", "Auditoría", UserRole.AUDITOR, null);
+
         createIfMissing(
                 "op@duoc.cl",
                 "Victor",

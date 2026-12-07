@@ -41,11 +41,28 @@ public class UserController {
                 .body(created);
     }
 
+    public record RoleChange(@jakarta.validation.constraints.NotNull UserRole role,
+                             @jakarta.validation.constraints.Size(max=50) String supervisorId) {}
+
+    @PatchMapping("/{id}/role")
+    public UserResponse assign(@PathVariable Long id, @Valid @RequestBody RoleChange change,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal UserResponse current) {
+        protectSelf(id, current);
+        return service.assign(id, change.role(), change.supervisorId());
+    }
+
+    private void protectSelf(Long id, UserResponse current) {
+        if (id.equals(current.id())) throw new org.springframework.web.server.ResponseStatusException(
+            org.springframework.http.HttpStatus.CONFLICT, "Usa otra cuenta administradora para modificar tus permisos.");
+    }
+
     @PutMapping("/{id}")
     public UserResponse update(
             @PathVariable Long id,
-            @Valid @RequestBody UpdateUserRequest request
+            @Valid @RequestBody UpdateUserRequest request,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal UserResponse current
     ) {
+        if (!request.enabled()) protectSelf(id, current);
         return service.update(id, request);
     }
 }

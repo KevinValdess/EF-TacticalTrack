@@ -106,6 +106,17 @@ public class UserService {
         return UserResponse.from(repository.save(user));
     }
 
+    @Transactional
+    public UserResponse assign(Long id, UserRole role, String supervisorId) {
+        String code = supervisorId == null ? "" : supervisorId.trim();
+        if ((role == UserRole.SUPERVISOR) != !code.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El código de supervisor corresponde solo a supervisores.");
+        }
+        AppUser user = findUser(id);
+        user.assignRole(role, code.isEmpty() ? null : code);
+        return UserResponse.from(user);
+    }
+
     private AppUser findUser(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(

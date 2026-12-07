@@ -30,7 +30,8 @@ import cl.duoc.tacticaltrack.viewmodel.LoginViewModel
 
 @Composable
 fun LoginScreen(
-    viewModel: LoginViewModel
+    viewModel: LoginViewModel,
+    onAccountAction: (String) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -103,6 +104,8 @@ fun LoginScreen(
                 if (state.busy) CircularProgressIndicator() else Text("Ingresar")
             }
 
+            TextButton(onClick = { onAccountAction("Registro") }) { Text("Crear cuenta") }
+            TextButton(onClick = { onAccountAction("Recuperar contraseña") }) { Text("Recuperar contraseña") }
             state.error?.let { message ->
                 Text(message, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp))
                 TextButton(onClick = viewModel::restoreSession, enabled = !state.busy) {

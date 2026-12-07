@@ -22,9 +22,7 @@ public class SecurityConfig {
 
         http
                 .securityMatcher(
-                        "/api/auth/**",
-                        "/api/users",
-                        "/api/users/**"
+                        "/api/**"
                 )
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
@@ -38,13 +36,20 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/auth/login"
+                                "/api/auth/login", "/api/auth/register", "/api/auth/recover"
                         ).permitAll()
                         .requestMatchers(
                                 "/api/users",
                                 "/api/users/**"
-                        ).hasRole("SUPERVISOR")
-                        .anyRequest().authenticated()
+                        ).hasRole("ADMINISTRADOR")
+                        .requestMatchers("/api/auth/**").authenticated()
+                        .requestMatchers("/api/devices/**").hasRole("SUPERVISOR")
+                        .requestMatchers(HttpMethod.GET, "/api/visits", "/api/visits/**", "/api/points", "/api/assets", "/api/notifications/**").hasAnyRole("AUDITOR", "OPERARIO", "SUPERVISOR")
+                        .requestMatchers(HttpMethod.PATCH, "/api/visits/*/status").hasRole("SUPERVISOR")
+                        .requestMatchers(HttpMethod.POST, "/api/visits").hasAnyRole("OPERARIO", "SUPERVISOR")
+                        .requestMatchers(HttpMethod.PUT, "/api/visits/*").hasAnyRole("OPERARIO", "SUPERVISOR")
+                        .requestMatchers(HttpMethod.DELETE, "/api/visits/*").hasAnyRole("OPERARIO", "SUPERVISOR")
+                        .anyRequest().denyAll()
                 )
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint((request, response, ex) -> {
@@ -61,7 +66,7 @@ public class SecurityConfig {
                             response.setContentType(
                                     "application/json;charset=UTF-8"
                             );
-                           response.getWriter().write(
+                            response.getWriter().write(
                                     "{\"message\":\"No tienes permisos "
                                     + "para esta operación.\"}"
                             );

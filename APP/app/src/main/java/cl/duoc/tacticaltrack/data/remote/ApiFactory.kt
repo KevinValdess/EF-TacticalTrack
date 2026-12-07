@@ -19,6 +19,7 @@ object ApiFactory {
         .addInterceptor(BearerSessionInterceptor({ sessionToken() }, { onUnauthorized(it) })).build()
     private fun retrofit(url: String, http: OkHttpClient = backendClient): Retrofit = Retrofit.Builder()
         .baseUrl(url).client(http).addConverterFactory(GsonConverterFactory.create()).build()
+    val accounts: AccountsApi by lazy { retrofit(BuildConfig.BACKEND_URL).create(AccountsApi::class.java) }
     val auth: AuthApi by lazy { retrofit(BuildConfig.BACKEND_URL).create(AuthApi::class.java) }
     val catalog: CatalogApi by lazy { retrofit(BuildConfig.BACKEND_URL).create(CatalogApi::class.java) }
     val devices: DeviceApi by lazy { retrofit(BuildConfig.BACKEND_URL).create(DeviceApi::class.java) }

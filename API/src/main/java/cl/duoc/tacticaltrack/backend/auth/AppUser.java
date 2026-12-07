@@ -29,7 +29,11 @@ public class AppUser {
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
+    @Column(name = "recovery_hash")
+    String recoveryHash;
+
     @Enumerated(EnumType.STRING)
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.VARCHAR)
     @Column(nullable = false, length = 20)
     private UserRole role;
 
@@ -72,6 +76,11 @@ public class AppUser {
     @JsonIgnore
     public String getPasswordHash() {
         return passwordHash;
+    }
+
+    void assignRole(UserRole role, String supervisorId) {
+        this.role = role;
+        this.supervisorId = supervisorId;
     }
 
     public UserRole getRole() {

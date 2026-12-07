@@ -12,12 +12,14 @@ data class AuthUser(
         get() = when (role) {
             "SUPERVISOR" -> "Supervisor"
             "OPERARIO" -> "Operario"
+            "AUDITOR" -> "Auditor"
+            "ADMINISTRADOR" -> "Administrador"
             else -> error("Rol de usuario no reconocido.")
         }
 
     fun validated(): AuthUser {
         require(enabled && id > 0 && name.isNotBlank() && email.isNotBlank())
-        require(role == "OPERARIO" || role == "SUPERVISOR")
+        require(role in setOf("OPERARIO", "SUPERVISOR", "AUDITOR", "ADMINISTRADOR"))
         require(role != "SUPERVISOR" || !supervisorId.isNullOrBlank())
         return this
     }

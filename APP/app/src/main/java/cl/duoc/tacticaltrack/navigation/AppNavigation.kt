@@ -21,6 +21,7 @@ import cl.duoc.tacticaltrack.model.AuthUser
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -71,15 +72,27 @@ fun TacticalTrackApp(
         if (user == null) sessionScope.clearSession()
         cl.duoc.tacticaltrack.push.PushRegistration.setRole(context, user?.displayRole.orEmpty(), user?.supervisorId)
     }
+    var panel by androidx.compose.runtime.saveable.rememberSaveable(user?.id, user?.role) {
+        androidx.compose.runtime.mutableStateOf<String?>(null)
+    }
     if (user == null) {
-        LoginScreen(viewModel = loginViewModel)
+        if (panel == null) LoginScreen(viewModel = loginViewModel, onAccountAction = { panel = it })
+        else cl.duoc.tacticaltrack.ui.screens.AccountPanel(panel!!, null, back = { panel = null })
         return
     }
     // El almacén conserva los formularios al rotar y se limpia al cerrar sesión.
     CompositionLocalProvider(LocalViewModelStoreOwner provides sessionScope) {
-        SignedInApp(isExpanded, pendingVisitId, onPushConsumed, user) {
-            loginViewModel.logout {
-                cl.duoc.tacticaltrack.push.PushRegistration.endSession(context)
+        val logout = { loginViewModel.logout { cl.duoc.tacticaltrack.push.PushRegistration.endSession(context) }; Unit }
+        if (panel == "Perfil") {
+            cl.duoc.tacticaltrack.ui.screens.AccountPanel("Perfil", user, back = { panel = null }, refreshed = { loginViewModel.restoreSession() })
+        } else {
+            androidx.compose.foundation.layout.Column {
+                androidx.compose.material3.TextButton(onClick = { panel = "Perfil" }) { Text("Mi perfil") }
+                when (user.role) {
+                    "ADMINISTRADOR" -> cl.duoc.tacticaltrack.ui.screens.AccountPanel("Administración", user, logout)
+                    "AUDITOR" -> cl.duoc.tacticaltrack.ui.screens.AccountPanel("Auditoría", user, logout)
+                    else -> SignedInApp(isExpanded, pendingVisitId, onPushConsumed, user, logout)
+                }
             }
         }
     }
