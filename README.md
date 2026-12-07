@@ -25,9 +25,9 @@ El README general está en la raíz de la rama `main`. La configuración del equ
 
 La app incluye el acceso mediante `POST /api/auth/login`, la recuperación del usuario con `GET /api/auth/me` y el cierre de sesión con `POST /api/auth/logout`. Obtiene el nombre y el rol desde el servidor; el token se guarda cifrado mediante Android Keystore.
 
-La carpeta `API/` incorpora el código fuente de Debian, con usuarios, sesiones, roles, visitas, catálogo y notificaciones. Para iniciar una base local vacía, habilitar `USERS_BOOTSTRAP_ENABLED=true` y definir `USERS_BOOTSTRAP_PASSWORD` con una contraseña propia de entre 6 caracteres y 72 bytes antes de arrancar Spring Boot. Se crean las cuentas de práctica `op@duoc.cl` y `ad@duoc.cl`. Tras el primer inicio se puede desactivar la creación inicial.
+La evaluación final incorpora cuatro perfiles. El administrador gestiona cuentas y permisos, el auditor lee las visitas y sus evidencias, el operario registra visitas y el supervisor revisa su estado. La app permite registrar operarios, editar el nombre de perfil y recuperar la contraseña con un código personal de un solo uso.
 
-El historial del equipo está en [los commits de EA-3](https://github.com/KevinValdess/EA-3-TacticalTrack/commits/main/). El APK verificado se conserva desde esa entrega. Para la demostración en el teléfono se requiere acceso al servidor del equipo mediante Tailscale. En el ZIP de AVA se incluye el APK en `ENTREGA/app-release.apk`.
+Para preparar las cuentas iniciales, descargar el JAR y actualizar la instalación existente, consulta [la guía de Debian y Android](DOCUMENTACION/ACTUALIZAR_DEBIAN.md). La entrega anterior y el historial del equipo se conservan en [EA-3](https://github.com/KevinValdess/EA-3-TacticalTrack/commits/main/).
 
 ## Evidencias y entrega
 
@@ -158,7 +158,7 @@ La API guarda el aviso junto con la visita y procesa el envío por separado. Si 
 
 ## APK firmado
 
-[Descargar el APK de entrega](https://github.com/KevinValdess/EA-3-TacticalTrack/releases/download/apk-7a2ca4c7/app-release.apk). Ver [integridad y verificación](ENTREGA/README.md).
+[Descargar el APK histórico de EA-3 (dos roles)](https://github.com/KevinValdess/EA-3-TacticalTrack/releases/download/apk-7a2ca4c7/app-release.apk). Ver [integridad y verificación](ENTREGA/README.md).
 
 
 Para actualizar la app instalada, conservar la misma llave y alias usados anteriormente. Copiar al nuevo proyecto:

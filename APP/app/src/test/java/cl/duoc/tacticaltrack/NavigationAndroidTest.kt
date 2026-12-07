@@ -76,6 +76,29 @@ class NavigationAndroidTest {
   compose.mainClock.advanceTimeBy(1000);compose.waitForIdle()
   compose.onNodeWithText("Detalle de visita").assertIsDisplayed()
  }
+ @Test fun auditorSeesReadOnlyHistoryAndCanAccessProfile() {
+  user.value = AuthUser(3,"auditor@duoc.cl","Ana","AUDITOR",true,null).validated()
+  val api = mockk<cl.duoc.tacticaltrack.data.remote.VisitApi>()
+  mockkObject(cl.duoc.tacticaltrack.data.remote.ApiFactory)
+  every { cl.duoc.tacticaltrack.data.remote.ApiFactory.visits } returns api
+  coEvery { api.all() } returns emptyList()
+  compose.setContent { TacticalTrackTheme { TacticalTrackApp(false) } }
+  compose.onNodeWithText("Auditoría").assertIsDisplayed()
+  compose.onNodeWithText("Registrar nueva visita", substring=true).assertDoesNotExist()
+  compose.onNodeWithText("Mi perfil").performClick()
+  compose.onNodeWithText("Perfil").assertIsDisplayed()
+ }
+ @Test fun administratorSeesServerAccountsAndTheirPermissions() {
+  user.value = AuthUser(4,"admin@duoc.cl","Admin","ADMINISTRADOR",true,null).validated()
+  val accounts = mockk<cl.duoc.tacticaltrack.data.remote.AccountsApi>()
+  mockkObject(cl.duoc.tacticaltrack.data.remote.ApiFactory)
+  every { cl.duoc.tacticaltrack.data.remote.ApiFactory.accounts } returns accounts
+  coEvery { accounts.list() } returns listOf(AuthUser(1,"op@duoc.cl","Víctor","OPERARIO",true,null))
+  compose.setContent { TacticalTrackTheme { TacticalTrackApp(false) } }
+  compose.onNodeWithText("Administración").assertIsDisplayed()
+  compose.onNodeWithText("Editar permisos de op@duoc.cl").assertExists()
+  compose.onNodeWithText("Validación de supervisor").assertDoesNotExist()
+ }
  @Test fun routesKeepVisitIdentifier(){
   assertEquals("detail/42",Screen.Detail.createRoute(42))
   assertEquals(7,setOf(Screen.Login.route,Screen.Home.route,Screen.History.route,Screen.Supervisor.route,Screen.NewVisit.route,Screen.Evidence.route,Screen.Detail.route).size)
