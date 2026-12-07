@@ -32,9 +32,9 @@ El historial del equipo está en [los commits de EA-3](https://github.com/KevinV
 ## Evidencias y entrega
 
 - [Pruebas, cobertura y alcance de la medición](DOCUMENTACION/PRUEBAS.md).
-- [Resultado verificado: 42 pruebas Android, 0 fallos y 94,18% de cobertura de la lógica incluida](DOCUMENTACION/RESULTADOS_PRUEBAS.md).
+- Resultados archivados de Android Studio: 73 pruebas JUnit y 82,7 % de cobertura general de líneas. Véase [el alcance de la medición](DOCUMENTACION/RESULTADOS_PRUEBAS.md).
 - [APK, firma y preparación del ZIP de entrega](DOCUMENTACION/ENTREGA.md).
-- [Verificaciones e informes automáticos](https://github.com/KevinValdess/EA-3-TacticalTrack/actions).
+- [Verificaciones e informes automáticos](https://github.com/KevinValdess/EF-TacticalTrack/actions).
 
 Los informes, el APK final y su llave de evaluación forman parte de la entrega. El [APK aportado por el equipo](ENTREGA/README.md) se conserva íntegro y se publica como descarga tras verificar su firma.
 
