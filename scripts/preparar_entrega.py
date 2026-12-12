@@ -31,7 +31,7 @@ def locate_apksigner(explicit):
         if sdk:
             for executable in ('apksigner', 'apksigner.bat'):
                 path = Path(sdk) / 'build-tools' / '35.0.0' / executable
-                if path.is_file():
+                if path.is_file() and relative not in ('APP/signing/tacticaltrack-ef.jks', 'ENTREGA/app-release.apk'):
                     return str(path)
     raise ValueError('Indica --apksigner con la ruta a build-tools/35.0.0/apksigner o apksigner.bat.')
 
@@ -63,8 +63,8 @@ def verify_certificate(apk, keystore, alias, apksigner, password):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apk', type=Path, default=ROOT / 'APP/app/build/outputs/apk/release/app-release.apk')
-    parser.add_argument('--keystore', type=Path, default=ROOT / 'APP/signing/tacticaltrack-evaluacion.jks')
-    parser.add_argument('--alias', default='tacticaltrack-evaluacion')
+    parser.add_argument('--keystore', type=Path, default=ROOT / 'APP/signing/tacticaltrack-ef.jks')
+    parser.add_argument('--alias', default='tacticaltrack-ef')
     parser.add_argument('--apksigner')
     parser.add_argument('--out', type=Path, default=ROOT / 'entrega-local/TacticalTrack_entrega.zip')
     args = parser.parse_args()
@@ -92,7 +92,7 @@ def main():
             if path.is_file():
                 archive.write(path, 'TacticalTrack/' + relative.replace('\\', '/'))
         archive.write(apk, 'TacticalTrack/ENTREGA/app-release.apk')
-        archive.write(key, 'TacticalTrack/ENTREGA/signing/tacticaltrack-evaluacion.jks')
+        archive.write(key, 'TacticalTrack/APP/signing/tacticaltrack-ef.jks')
         archive.writestr('TacticalTrack/ENTREGA/FIRMA_VERIFICADA.txt', signature)
         archive.writestr('TacticalTrack/ENTREGA/LEEME.md', '\n'.join(manifest))
     print(f'Entrega creada: {args.out.resolve()}')

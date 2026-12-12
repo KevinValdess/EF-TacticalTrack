@@ -29,14 +29,31 @@ La evaluación final incorpora cuatro perfiles. El administrador gestiona cuenta
 
 Para preparar las cuentas iniciales, descargar el JAR y actualizar la instalación existente, consulta [la guía de Debian y Android](DOCUMENTACION/ACTUALIZAR_DEBIAN.md). La entrega anterior y el historial del equipo se conservan en [EA-3](https://github.com/KevinValdess/EA-3-TacticalTrack/commits/main/).
 
+## Contrato de autenticación
+
+| Acción | Método y ruta | Resultado esperado |
+|---|---|---|
+| Ingresar con correo y contraseña | `POST /api/auth/login` | Token Bearer y usuario con su rol |
+| Restaurar la sesión | `GET /api/auth/me` | Usuario correspondiente al token |
+| Cerrar sesión | `POST /api/auth/logout` | HTTP 204. Una consulta posterior a `me` con ese token recibe 401 |
+
+[Contrato Retrofit de Android](APP/app/src/main/java/cl/duoc/tacticaltrack/data/remote/AuthApi.kt) · [Controlador Spring Boot](API/src/main/java/cl/duoc/tacticaltrack/backend/auth/AuthController.java) · [Pruebas HTTP de sesión y permisos](API/src/test/java/cl/duoc/tacticaltrack/backend/auth/AuthSecurityTest.java).
+
+## Colaboración del equipo
+
+La historia del proyecto comienza en EA-2. Estos commits permiten revisar el cambio técnico y su autor en GitHub.
+
+| Integrante | Aporte durante EA-2 |
+|---|---|
+| Jonathan Aliaga | [Estado y validación del login](https://github.com/JonaSlack/EA-2-TacticalTrack/commit/53e22158976bb7d36dced015256529a413117f2c) |
+| Víctor Salas | [Validaciones y manejo de errores en visitas](https://github.com/JonaSlack/EA-2-TacticalTrack/commit/25ea74fd0d7edad43c5bd2d8ee5b529fe54c6f84) |
+| Kevin Valdés | [Evidencia fotográfica y GPS](https://github.com/JonaSlack/EA-2-TacticalTrack/commit/c6e38422661978844461a61bb29b5f9672e8d146) |
+
+[Historial de EA-3](https://github.com/KevinValdess/EA-3-TacticalTrack/commits/main/) · [Historial de la evaluación final](https://github.com/KevinValdess/EF-TacticalTrack/commits/main/). La incorporación del enlace o captura del tablero real de Trello queda pendiente.
+
 ## Evidencias y entrega
 
-- [Pruebas, cobertura y alcance de la medición](DOCUMENTACION/PRUEBAS.md).
-- Resultados archivados de Android Studio: 73 pruebas JUnit y 82,7 % de cobertura general de líneas. Véase [el alcance de la medición](DOCUMENTACION/RESULTADOS_PRUEBAS.md).
-- [APK, firma y preparación del ZIP de entrega](DOCUMENTACION/ENTREGA.md).
-- [Verificaciones e informes automáticos](https://github.com/KevinValdess/EF-TacticalTrack/actions).
-
-Los informes, el APK final y su llave de evaluación forman parte de la entrega. El [APK aportado por el equipo](ENTREGA/README.md) se conserva íntegro y se publica como descarga tras verificar su firma.
+Pasaron 30 pruebas del backend y 75 de Android. La cobertura de líneas de la lógica incluida en JaCoCo fue de 95,22 %. [Ejecución con los informes](https://github.com/KevinValdess/EF-TacticalTrack/actions/runs/47737571217). La prueba en un teléfono contra la instancia actualizada de Debian queda pendiente de confirmación.
 
 ## Requisitos
 
@@ -158,23 +175,7 @@ La API guarda el aviso junto con la visita y procesa el envío por separado. Si 
 
 ## APK firmado
 
-[Descargar el APK histórico de EA-3 (dos roles)](https://github.com/KevinValdess/EA-3-TacticalTrack/releases/download/apk-7a2ca4c7/app-release.apk). Ver [integridad y verificación](ENTREGA/README.md).
-
-
-Para actualizar la app instalada, conservar la misma llave y alias usados anteriormente. Copiar al nuevo proyecto:
-
-- `APP/signing/tacticaltrack-evaluacion.jks`
-- `APP/keystore.properties`
-
-El archivo `APP/keystore.properties.example` muestra el formato de configuración. Ajustar `storeFile` para que apunte a la llave desde `APP/`. Si se trabaja en el mismo computador, también puede conservarse `APP/local.properties` con la ruta del SDK.
-
-Desde `APP/`, en PowerShell:
-
-```powershell
-.\gradlew.bat assembleRelease "-PbackendUrl=https://server.tailc8b8f3.ts.net:8443/"
-```
-
-El APK firmado se genera en `APP/app/build/outputs/apk/release/app-release.apk`. La firma y sus contraseñas no se suben al repositorio.
+El paquete privado para AVA contiene el APK de cuatro perfiles, el archivo de firma y la plantilla de configuración. [Rutas, alias y huellas de verificación](DOCUMENTACION/ENTREGA.md).
 
 ## Pruebas
 
