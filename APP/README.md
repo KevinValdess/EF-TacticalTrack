@@ -60,7 +60,7 @@ En el teléfono del supervisor, entrar con ese rol y activar los avisos desde In
 
 ## Pruebas
 
-Desde APP ejecuta `./gradlew testDebugUnitTest logicCoverageReport verifyLogicCoverage`. [Resultados de la versión final](https://github.com/KevinValdess/EF-TacticalTrack/actions/runs/47737571217).
+Desde APP ejecuta `./gradlew testDebugUnitTest logicCoverageReport verifyLogicCoverage`. [Resultados de la versión final](https://github.com/KevinValdess/EF-TacticalTrack/actions/runs/49200614564).
 
 ## APK firmado
 

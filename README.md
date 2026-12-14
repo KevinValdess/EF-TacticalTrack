@@ -19,7 +19,7 @@ Aplicación Android para registrar y verificar visitas en terreno. Permite asoci
 | [APP](APP/) | Aplicación Kotlin con Jetpack Compose, ViewModels, Retrofit, Room y pruebas unitarias. |
 | [API](API/) | Servicio Java con Spring Boot, JPA, H2, Firebase Admin y pruebas. |
 
-El README general está en la raíz de la rama `main`. La configuración del equipo, los datos de H2, las credenciales privadas y la firma del APK se mantienen fuera de Git.
+El README general está en la raíz de la rama `main`. La configuración del equipo, los datos de H2, las contraseñas y las credenciales de servicios se mantienen fuera de Git.
 
 ## Estado del código
 
@@ -49,11 +49,13 @@ La historia del proyecto comienza en EA-2. Estos commits permiten revisar el cam
 | Víctor Salas | [Validaciones y manejo de errores en visitas](https://github.com/JonaSlack/EA-2-TacticalTrack/commit/25ea74fd0d7edad43c5bd2d8ee5b529fe54c6f84) |
 | Kevin Valdés | [Evidencia fotográfica y GPS](https://github.com/JonaSlack/EA-2-TacticalTrack/commit/c6e38422661978844461a61bb29b5f9672e8d146) |
 
-[Historial de EA-3](https://github.com/KevinValdess/EA-3-TacticalTrack/commits/main/) · [Historial de la evaluación final](https://github.com/KevinValdess/EF-TacticalTrack/commits/main/). La incorporación del enlace o captura del tablero real de Trello queda pendiente.
+[Historial de EA-3](https://github.com/KevinValdess/EA-3-TacticalTrack/commits/main/) · [Historial de la evaluación final](https://github.com/KevinValdess/EF-TacticalTrack/commits/main/).
+
+El equipo organiza las tareas de login, formularios, evidencia nativa y pruebas en [TacticalTrack — Gestión Scrum](https://trello.com/b/6aced1a69c25b12c6eb00682/tacticaltrack-gestion-scrum). El tablero es visible para los miembros del espacio de trabajo.
 
 ## Evidencias y entrega
 
-Pasaron 30 pruebas del backend y 75 de Android. La cobertura de líneas de la lógica incluida en JaCoCo fue de 95,22 %. [Ejecución con los informes](https://github.com/KevinValdess/EF-TacticalTrack/actions/runs/47737571217). La prueba en un teléfono contra la instancia actualizada de Debian queda pendiente de confirmación.
+Pasaron 30 pruebas del backend y 75 de Android. La cobertura de líneas de la lógica incluida en JaCoCo fue de 95,22 %. [Ejecución con los informes](https://github.com/KevinValdess/EF-TacticalTrack/actions/runs/49200614564). La prueba en un teléfono contra la instancia actualizada de Debian queda pendiente de confirmación.
 
 ## Requisitos
 
@@ -175,7 +177,7 @@ La API guarda el aviso junto con la visita y procesa el envío por separado. Si 
 
 ## APK firmado
 
-El paquete privado para AVA contiene el APK de cuatro perfiles, el archivo de firma y la plantilla de configuración. [Rutas, alias y huellas de verificación](DOCUMENTACION/ENTREGA.md).
+El ZIP entregado en AVA incluye el APK firmado 1.3.1 en `ENTREGA/app-release.apk`. El [certificado público de firma](APP/signing/tacticaltrack-ef.pem) permite comprobar el firmante. El ZIP de AVA contiene la llave en `APP/signing/tacticaltrack-ef.jks`, junto a la [plantilla de Gradle](APP/keystore.properties.example). [Rutas, alias y huellas de verificación](DOCUMENTACION/ENTREGA.md).
 
 ## Pruebas
 

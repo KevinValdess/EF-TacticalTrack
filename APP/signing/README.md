@@ -1,1 +1,1 @@
-El paquete privado de AVA contiene `tacticaltrack-ef.jks` en esta carpeta. Gradle utiliza la ruta y el alias definidos en [keystore.properties.example](../keystore.properties.example).
+El [certificado público](tacticaltrack-ef.pem) identifica al firmante del APK 1.3.1. El ZIP privado de AVA incluye el almacén protegido en `APP/signing/tacticaltrack-ef.jks`. Gradle utiliza la ruta y el alias definidos en [keystore.properties.example](../keystore.properties.example).

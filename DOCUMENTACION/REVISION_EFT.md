@@ -1,6 +1,6 @@
 # Revisión del encargo DSY1105
 
-La compilación de la revisión `2b9455b` completó la verificación del backend y de Android. [Ejecución y artefactos](https://github.com/KevinValdess/EF-TacticalTrack/actions/runs/47737571217).
+La compilación de la revisión `4863ac5` completó la verificación del backend y de Android. [Ejecución y artefactos](https://github.com/KevinValdess/EF-TacticalTrack/actions/runs/49200614564).
 
 | Requisito | Evidencia |
 |---|---|
@@ -10,4 +10,4 @@ La compilación de la revisión `2b9455b` completó la verificación del backend
 | Android | 75 pruebas ejecutadas sin fallos. JaCoCo midió 95,22 % de cobertura de líneas en la lógica incluida por el proyecto. |
 | Publicación | La ejecución ofrece un JAR para Debian y un APK release que se firmó con la llave de evaluación final. |
 
-Para cerrar la entrega quedan la prueba en el teléfono contra el servidor actualizado y la evidencia real del trabajo en Trello. [Guía de actualización](ACTUALIZAR_DEBIAN.md).
+El equipo registra la planificación en [TacticalTrack — Gestión Scrum](https://trello.com/b/6aced1a69c25b12c6eb00682/tacticaltrack-gestion-scrum). Queda por confirmar la prueba en el teléfono contra el servidor actualizado. [Guía de actualización](ACTUALIZAR_DEBIAN.md).
