@@ -179,7 +179,7 @@ La API guarda el aviso junto con la visita y procesa el envío por separado. Si 
 
 ## APK firmado
 
-El ZIP entregado en AVA incluye el APK firmado 1.3.1 en `ENTREGA/app-release.apk`. El [certificado público de firma](APP/signing/tacticaltrack-ef.pem) permite comprobar el firmante. El ZIP de AVA contiene la llave en `APP/signing/tacticaltrack-ef.jks`, junto a la [plantilla de Gradle](APP/keystore.properties.example). [Rutas, alias y huellas de verificación](DOCUMENTACION/ENTREGA.md).
+[Descargar el APK firmado 1.3.1](ENTREGA/app-release.apk). El mismo archivo está en el ZIP preparado para AVA. El [certificado público de firma](APP/signing/tacticaltrack-ef.pem) permite comprobar el firmante. El ZIP de AVA contiene la llave en `APP/signing/tacticaltrack-ef.jks`, junto a la [plantilla de Gradle](APP/keystore.properties.example). [Rutas, alias y huellas de verificación](DOCUMENTACION/ENTREGA.md).
 
 ## Pruebas
 

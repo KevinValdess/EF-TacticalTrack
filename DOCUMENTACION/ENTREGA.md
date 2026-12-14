@@ -1,6 +1,6 @@
 # Entrega de la evaluación final
 
-En el ZIP de AVA, instala `ENTREGA/app-release.apk`. La versión 1.3.1 corresponde a la compilación `4863ac5` con cuatro perfiles. [Resultados del backend y de Android](https://github.com/KevinValdess/EF-TacticalTrack/actions/runs/49200614564).
+Instala el [APK firmado](../ENTREGA/app-release.apk) desde el repositorio o abre `ENTREGA/app-release.apk` en el ZIP de AVA. La versión 1.3.1 corresponde a la compilación `4863ac5` con cuatro perfiles. [Resultados del backend y de Android](https://github.com/KevinValdess/EF-TacticalTrack/actions/runs/49200614564).
 
 | Archivo | Ubicación dentro del proyecto |
 |---|---|
