@@ -55,6 +55,8 @@ El equipo organiza las tareas de login, formularios, evidencia nativa y pruebas 
 
 ## Evidencias y entrega
 
+[Presentación técnica de 10 minutos](DOCUMENTACION/TacticalTrack_Defensa_10min.pptx) · [Informe técnico](DOCUMENTACION/TacticalTrack_Informe_Tecnico.docx) · [Guía de estudio](DOCUMENTACION/TacticalTrack_Guia_de_Estudio.docx)
+
 Pasaron 30 pruebas del backend y 75 de Android. La cobertura de líneas de la lógica incluida en JaCoCo fue de 95,22 %. [Ejecución con los informes](https://github.com/KevinValdess/EF-TacticalTrack/actions/runs/49200614564). La prueba en un teléfono contra la instancia actualizada de Debian queda pendiente de confirmación.
 
 ## Requisitos
