@@ -1,9 +1,12 @@
 package cl.duoc.tacticaltrack.navigation
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -37,6 +40,7 @@ import androidx.navigation.navArgument
 import cl.duoc.tacticaltrack.TacticalTrackApplication
 import cl.duoc.tacticaltrack.ui.screens.EvidenceScreen
 import cl.duoc.tacticaltrack.ui.screens.HistoryScreen
+import cl.duoc.tacticaltrack.ui.screens.AccountPanel
 import cl.duoc.tacticaltrack.ui.screens.HomeScreen
 import cl.duoc.tacticaltrack.ui.screens.LoginScreen
 import cl.duoc.tacticaltrack.ui.screens.NewVisitScreen
@@ -83,17 +87,17 @@ fun TacticalTrackApp(
     // El almacén conserva los formularios al rotar y se limpia al cerrar sesión.
     CompositionLocalProvider(LocalViewModelStoreOwner provides sessionScope) {
         val logout = { loginViewModel.logout { cl.duoc.tacticaltrack.push.PushRegistration.endSession(context) }; Unit }
-        if (panel == "Perfil") {
-            cl.duoc.tacticaltrack.ui.screens.AccountPanel("Perfil", user, back = { panel = null }, refreshed = { loginViewModel.restoreSession() })
-        } else {
-            androidx.compose.foundation.layout.Column {
-                androidx.compose.material3.TextButton(onClick = { panel = "Perfil" }) { Text("Mi perfil") }
-                when (user.role) {
-                    "ADMINISTRADOR" -> cl.duoc.tacticaltrack.ui.screens.AccountPanel("Administración", user, logout)
-                    "AUDITOR" -> cl.duoc.tacticaltrack.ui.screens.AccountPanel("Auditoría", user, logout)
-                    else -> SignedInApp(isExpanded, pendingVisitId, onPushConsumed, user, logout)
-                }
+        val refreshProfile = { loginViewModel.restoreSession(); Unit }
+        if (user.role == "ADMINISTRADOR" || user.role == "AUDITOR") {
+            if (panel == "Perfil") {
+                BackHandler { panel = null }
+                AccountPanel("Perfil", user, back = { panel = null }, refreshed = refreshProfile)
+            } else {
+                val mode = if (user.role == "ADMINISTRADOR") "Administración" else "Auditoría"
+                AccountPanel(mode, user, back = logout, onProfile = { panel = "Perfil" })
             }
+        } else {
+            SignedInApp(isExpanded, pendingVisitId, onPushConsumed, user, logout, refreshProfile)
         }
     }
 }
@@ -104,7 +108,8 @@ private fun SignedInApp(
     pendingVisitId: Long?,
     onPushConsumed: () -> Unit,
     user: AuthUser,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onProfileUpdated: () -> Unit
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as TacticalTrackApplication
@@ -167,6 +172,12 @@ private fun SignedInApp(
                             label = { Text(label) }
                         )
                     }
+                    NavigationBarItem(
+                        selected = false,
+                        onClick = { navController.navigate(Screen.Profile.route) { launchSingleTop = true } },
+                        icon = { Icon(Icons.Default.Person, contentDescription = null) },
+                        label = { Text("Mi perfil") }
+                    )
                 }
             }
         }
@@ -174,7 +185,7 @@ private fun SignedInApp(
         NavHost(
             navController = navController,
             startDestination = Screen.Home.route,
-            modifier = Modifier.padding(scaffoldPadding)
+            modifier = Modifier.padding(scaffoldPadding).consumeWindowInsets(scaffoldPadding)
         ) {
             composable(Screen.Home.route) {
                 HomeScreen(
@@ -186,6 +197,10 @@ private fun SignedInApp(
                         navController.navigate(Screen.NewVisit.route)
                     }
                 )
+            }
+
+            composable(Screen.Profile.route) {
+                AccountPanel("Perfil", user, back = { navController.popBackStack() }, refreshed = onProfileUpdated)
             }
 
             composable(Screen.NewVisit.route) {
